@@ -78,6 +78,33 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
 
+# Helper function to parse amount from string
+def parse_amount(amount_str) -> float:
+    """Parse amount from string, handling currency symbols"""
+    if not amount_str:
+        return 0.0
+    
+    # Convert to string if not already
+    amount_str = str(amount_str)
+    
+    # Remove currency symbols and spaces
+    import re
+    cleaned = re.sub(r'[^\d.,]', '', amount_str)
+    
+    # Handle different decimal separators
+    if ',' in cleaned and '.' in cleaned:
+        # Assume comma is thousands separator
+        cleaned = cleaned.replace(',', '')
+    elif ',' in cleaned:
+        # Could be decimal separator in some locales
+        if cleaned.count(',') == 1 and len(cleaned.split(',')[1]) <= 2:
+            cleaned = cleaned.replace(',', '.')
+    
+    try:
+        return float(cleaned)
+    except (ValueError, TypeError):
+        return 0.0
+
 # Helper function to process image and extract codes
 async def extract_codes_from_bill(image_base64: str) -> dict:
     """Extract ICD-10 and CPT codes from medical bill using Gemini vision"""
