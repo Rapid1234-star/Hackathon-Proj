@@ -276,7 +276,7 @@ async def upload_claim(
             bill_image_url=f"data:image/jpeg;base64,{image_base64[:100]}...",  # Store truncated for demo
             claim_date=claim_date or extracted_data.get('service_date', ''),
             provider_name=provider_name or extracted_data.get('provider_name', ''),
-            amount=extracted_data.get('amount', 0.0),
+            amount=parse_amount(extracted_data.get('amount', 0.0)),
             icd_code=', '.join(icd_codes) if icd_codes else '',
             cpt_code=', '.join(cpt_codes) if cpt_codes else '',
             compliance_score=compliance_data.get('score', 5.0),
